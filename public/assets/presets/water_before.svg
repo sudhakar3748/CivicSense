@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="100%" height="100%">
+  <defs>
+    <linearGradient id="groundBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="60%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <radialGradient id="waterSpray" cx="50%" cy="80%" r="70%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#0284c7" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#bae6fd" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#groundBg)"/>
+  <!-- Pipe Trench -->
+  <rect x="80" y="240" width="440" height="110" rx="12" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+  <!-- Ruptured Metal Pipe -->
+  <rect x="60" y="280" width="480" height="35" rx="6" fill="#64748b" stroke="#334155" stroke-width="2"/>
+  <rect x="280" y="275" width="40" height="45" rx="4" fill="#94a3b8"/>
+  <!-- Rupture crack -->
+  <path d="M 290 282 L 310 295 L 295 310 L 305 318" stroke="#ef4444" stroke-width="3" fill="none"/>
+  <!-- High pressure water gush geyser -->
+  <ellipse cx="300" cy="180" rx="70" ry="110" fill="url(#waterSpray)"/>
+  <!-- Splashes -->
+  <circle cx="250" cy="150" r="12" fill="#38bdf8" opacity="0.8"/>
+  <circle cx="350" cy="130" r="15" fill="#38bdf8" opacity="0.8"/>
+  <circle cx="310" cy="80" r="10" fill="#7dd3fc" opacity="0.9"/>
+  <!-- Flooding water pool on ground -->
+  <ellipse cx="300" cy="355" rx="180" ry="30" fill="#0284c7" fill-opacity="0.6"/>
+  <!-- Warning badge -->
+  <rect x="20" y="20" width="240" height="42" rx="8" fill="#0284c7" fill-opacity="0.95"/>
+  <text x="32" y="47" font-family="system-ui, sans-serif" font-size="14" font-weight="bold" fill="#ffffff">⚠️ WATER PIPE BURST</text>
+</svg>

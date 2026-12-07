@@ -1,0 +1,17 @@
+{
+  "name": "civic-complaint-ai",
+  "version": "1.0.0",
+  "description": "AI-Powered Civic Complaint Management & Resolution Verification System",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node tests/api.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1"
+  }
+}

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="100%" height="100%">
+  <defs>
+    <linearGradient id="groundBgDry" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="60%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#groundBgDry)"/>
+  <!-- Trench -->
+  <rect x="80" y="240" width="440" height="110" rx="12" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+  <!-- Pipe with reinforced stainless steel repair coupling clamp -->
+  <rect x="60" y="280" width="480" height="35" rx="6" fill="#64748b" stroke="#334155" stroke-width="2"/>
+  <!-- Heavy duty bolted sleeve collar -->
+  <rect x="260" y="270" width="80" height="55" rx="6" fill="#0284c7" stroke="#38bdf8" stroke-width="2"/>
+  <circle cx="275" cy="285" r="4" fill="#ffffff"/>
+  <circle cx="275" cy="310" r="4" fill="#ffffff"/>
+  <circle cx="325" cy="285" r="4" fill="#ffffff"/>
+  <circle cx="325" cy="310" r="4" fill="#ffffff"/>
+  <rect x="295" y="275" width="10" height="45" fill="#bae6fd"/>
+  <!-- Dry surface sparkles -->
+  <path d="M 220 330 L 223 336 L 230 339 L 223 342 L 220 348 L 217 342 L 210 339 L 217 336 Z" fill="#38bdf8"/>
+  <path d="M 380 330 L 383 336 L 390 339 L 383 342 L 380 348 L 377 342 L 370 339 L 377 336 Z" fill="#38bdf8"/>
+  <!-- AI Verification Badge -->
+  <rect x="20" y="20" width="250" height="42" rx="8" fill="#22543d" stroke="#38a169" stroke-width="1.5"/>
+  <text x="32" y="47" font-family="system-ui, sans-serif" font-size="14" font-weight="bold" fill="#68d391">✅ SEALING VERIFIED (94%)</text>
+  <!-- Seal tag -->
+  <rect x="360" y="335" width="220" height="45" rx="6" fill="#0f172a" fill-opacity="0.85" stroke="#475569" stroke-width="1"/>
+  <text x="375" y="356" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#f8fafc">WATER DEPT</text>
+  <text x="375" y="372" font-family="system-ui, sans-serif" font-size="10" fill="#cbd5e1">Pressure Restored • Zero Leakage</text>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="100%" height="100%">
+  <defs>
+    <linearGradient id="cleanBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4a5568" />
+      <stop offset="65%" stop-color="#2d3748" />
+      <stop offset="65%" stop-color="#1a202c" />
+      <stop offset="100%" stop-color="#171923" />
+    </linearGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#cleanBg)"/>
+  <line x1="0" y1="260" x2="600" y2="260" stroke="#718096" stroke-width="4"/>
+  <!-- Neatly cleaned and closed dumpster bin -->
+  <polygon points="190,190 330,190 315,290 205,290" fill="#285e61" stroke="#234e52" stroke-width="3"/>
+  <!-- Closed Clean Lid -->
+  <rect x="180" y="178" width="160" height="14" rx="4" fill="#38b2ac"/>
+  <!-- Clean pavement surface with sparkle stars -->
+  <path d="M 140 290 L 145 300 L 155 305 L 145 310 L 140 320 L 135 310 L 125 305 L 135 300 Z" fill="#68d391"/>
+  <path d="M 370 290 L 375 298 L 385 302 L 375 306 L 370 314 L 365 306 L 355 302 L 365 298 Z" fill="#68d391"/>
+  <path d="M 270 320 L 274 326 L 282 329 L 274 332 L 270 338 L 266 332 L 258 329 L 266 326 Z" fill="#68d391"/>
+  <!-- AI Verification Badge -->
+  <rect x="20" y="20" width="250" height="42" rx="8" fill="#22543d" stroke="#38a169" stroke-width="1.5"/>
+  <text x="32" y="47" font-family="system-ui, sans-serif" font-size="14" font-weight="bold" fill="#68d391">✅ SANITATION VERIFIED (93%)</text>
+  <!-- Seal tag -->
+  <rect x="360" y="335" width="220" height="45" rx="6" fill="#1a202c" fill-opacity="0.85" stroke="#718096" stroke-width="1"/>
+  <text x="375" y="356" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#e2e8f0">WASTE MGMT — SANITIZED</text>
+  <text x="375" y="372" font-family="system-ui, sans-serif" font-size="10" fill="#a0aec0">Waste cleared & pavement washed</text>
+</svg>

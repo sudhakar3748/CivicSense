@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="100%" height="100%">
+  <defs>
+    <linearGradient id="nightSkyLit" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0b0f19" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <radialGradient id="lightCone" cx="50%" cy="20%" r="75%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.85"/>
+      <stop offset="35%" stop-color="#fef08a" stop-opacity="0.45"/>
+      <stop offset="70%" stop-color="#fde047" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Night sky -->
+  <rect width="600" height="400" fill="url(#nightSkyLit)"/>
+  <!-- Street floor -->
+  <polygon points="0,320 600,320 600,400 0,400" fill="#1e293b"/>
+  <!-- Light cone illumination beam -->
+  <polygon points="315,95 345,95 550,400 110,400" fill="url(#lightCone)"/>
+  <!-- Pole -->
+  <rect x="220" y="80" width="14" height="240" rx="3" fill="#64748b"/>
+  <!-- Arm -->
+  <path d="M 227 100 Q 240 50 320 50 L 330 65" fill="none" stroke="#64748b" stroke-width="12" stroke-linecap="round"/>
+  <!-- Glowing Luminaire Head -->
+  <polygon points="300,60 360,60 345,95 315,95" fill="#475569" stroke="#334155" stroke-width="2"/>
+  <ellipse cx="330" cy="95" rx="16" ry="6" fill="#fef08a"/>
+  <!-- AI Verification Badge -->
+  <rect x="20" y="20" width="250" height="42" rx="8" fill="#22543d" stroke="#38a169" stroke-width="1.5"/>
+  <text x="32" y="47" font-family="system-ui, sans-serif" font-size="14" font-weight="bold" fill="#68d391">✅ LIGHT RESTORED (91%)</text>
+  <!-- Work stamp -->
+  <rect x="360" y="335" width="220" height="45" rx="6" fill="#0f172a" fill-opacity="0.85" stroke="#475569" stroke-width="1"/>
+  <text x="375" y="356" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#f8fafc">ELECTRICAL DEPT</text>
+  <text x="375" y="372" font-family="system-ui, sans-serif" font-size="10" fill="#cbd5e1">LED Module Replaced & Tested</text>
+</svg>

@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Civic Complaint AI — Smart City Grievance & AI Resolution System</title>
+  <meta name="description" content="AI-powered civic complaint management with live Vision AI risk prediction, automatic GPS location fetching, and separate Citizen & Municipal Officer portals.">
+
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Leaflet Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+  <!-- Design System Stylesheet (Clean Light Theme) -->
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand-area">
+        <div class="brand-icon">🏛️</div>
+        <div>
+          <div class="brand-title">
+            CIVIC COMPLAINT <span>AI</span>
+            <span class="brand-badge">PORTAL</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Role-Filtered Navigation Tabs -->
+      <nav class="nav-switcher" aria-label="Portal Navigation">
+        <!-- Citizen Tabs -->
+        <button class="nav-tab-btn citizen-nav-item active" data-view="citizen" id="tab-nav-citizen">
+          ✍️ Report Issue
+        </button>
+        <button class="nav-tab-btn citizen-nav-item" data-view="my-complaints" id="tab-nav-my-complaints">
+          📋 My Complaints
+        </button>
+        <button class="nav-tab-btn citizen-nav-item" data-view="track" id="tab-nav-track">
+          🔍 Track Ticket
+        </button>
+
+        <!-- Officer / Admin Tabs -->
+        <button class="nav-tab-btn officer-nav-item" data-view="officer" id="tab-nav-officer" style="display: none;">
+          🛡️ Municipal GIS Triage
+        </button>
+        <button class="nav-tab-btn officer-nav-item" data-view="track" id="tab-nav-officer-track" style="display: none;">
+          🔍 Track Grievance
+        </button>
+      </nav>
+
+      <!-- User Profile & Role Switcher -->
+      <div class="user-session-bar">
+        <div class="user-profile-chip" id="header-user-profile" title="Active Logged-in Profile" style="cursor: pointer;" onclick="openLoginModal()">
+          <span id="header-user-icon">👤</span>
+          <span id="header-user-name">Aarav Sharma</span>
+          <span id="header-user-badge" class="role-tag-citizen">CITIZEN</span>
+        </div>
+
+        <button class="btn-sm" id="btn-switch-role" title="Switch account or login with OTP">
+          🔄 Switch Account
+        </button>
+
+        <button class="btn-sm" id="btn-logout" title="Log out of current session" style="color: #ef4444; border-color: #fecaca; background: #fff5f5;">
+          🚪 Logout
+        </button>
+
+        <button class="btn-sm" id="header-demo-toggle" style="color: #7c3aed; border-color: #ddd6fe;" title="Toggle 8-step hackathon demo flow">
+          ⚡ Demo
+        </button>
+
+        <button class="btn-sm" id="header-reset-btn" title="Reset to fresh demo seed data">
+          ⏮️ Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+
+    <!-- Guided Demo Stepper Banner (Collapsible via Demo button) -->
+    <div class="card-clean" id="guided-demo-banner" style="display: none; background: #eff6ff; border-color: #bfdbfe;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.65rem; flex-wrap: wrap; gap: 0.5rem;">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span style="font-size: 1.3rem;">🎯</span>
+          <div>
+            <strong style="font-family: var(--font-heading); font-size: 1rem; color: #1e3a8a;">8-Step Guided Hackathon Presentation</strong>
+            <span style="font-size: 0.76rem; color: #3b82f6; display: block;">Citizen Report ➔ Real-Time Vision AI ➔ Department Routing ➔ Officer Resolution ➔ AI Verification</span>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.4rem;">
+          <div id="demo-step-dots" style="display: flex; gap: 0.25rem; margin-right: 0.4rem;"></div>
+          <span class="badge" id="demo-step-indicator" style="background: #dbeafe; color: #1e40af;">Step 1 of 8</span>
+          <button class="btn-sm" id="btn-demo-prev">◀ Prev</button>
+          <button class="btn-sm" id="btn-demo-next">Next ▶</button>
+          <button class="btn-sm" id="btn-demo-play" style="background: #fdf2f8; border-color: #fbcfe8; color: #db2777;">▶️ Auto Play</button>
+          <button class="btn-sm" id="btn-demo-reset">⏮️ Reset</button>
+        </div>
+      </div>
+
+      <div style="background: #ffffff; padding: 0.75rem 1rem; border-radius: var(--radius-sm); border: 1px solid #bfdbfe;">
+        <strong id="demo-step-title" style="color: #0f172a; font-size: 0.9rem; display: block; margin-bottom: 0.15rem;">1. Citizen Submits Grievance</strong>
+        <p id="demo-step-desc" style="font-size: 0.8rem; color: #475569;">Citizen reports a severe pothole with photographic evidence and location.</p>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         VIEW 1: REPORT ISSUE (CITIZEN PORTAL)
+         ==================================================================== -->
+    <section class="view-section active" id="view-citizen">
+      <div style="max-width: 800px; margin: 0 auto;">
+        
+        <!-- Personalized Citizen Greeting Banner -->
+        <div class="user-greeting-banner" id="citizen-greeting-banner">
+          <div style="display: flex; align-items: center; gap: 0.65rem;">
+            <span style="font-size: 1.35rem;">👋</span>
+            <div>
+              <span style="font-size: 0.88rem; font-weight: 700; color: #0369a1;">Welcome back, <span id="citizen-display-name">Aarav Sharma</span>!</span>
+              <span style="font-size: 0.75rem; color: #0284c7; display: block;">Registered Mobile: <strong id="citizen-display-phone">+91 98765 43210</strong> • Verified Citizen Portal</span>
+            </div>
+          </div>
+          <button class="btn-sm" onclick="openLoginModal()" style="font-size: 0.74rem; background: #ffffff;">🔄 Switch Account</button>
+        </div>
+
+        <div class="card-clean">
+          <div class="card-clean-header">
+            <h2 class="card-title">
+              <span>✍️</span> Report Civic Grievance
+            </h2>
+            <span style="font-size: 0.78rem; color: var(--text-muted);">
+              Instant Vision AI & Auto-GPS Routing
+            </span>
+          </div>
+
+          <!-- Quick Scenario Presets -->
+          <div style="margin-bottom: 0.85rem;">
+            <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 0.35rem;">
+              ⚡ Quick 1-Click Scenarios:
+            </span>
+            <div class="preset-chips-row">
+              <button type="button" class="preset-chip active" data-preset="pothole">
+                🎯 College Gate Pothole
+              </button>
+              <button type="button" class="preset-chip" data-preset="light">
+                💡 Broken Streetlights
+              </button>
+              <button type="button" class="preset-chip" data-preset="garbage">
+                🗑️ Garbage Dump Overflow
+              </button>
+              <button type="button" class="preset-chip" data-preset="water">
+                💧 Water Main Rupture
+              </button>
+            </div>
+          </div>
+
+          <form id="citizen-complaint-form">
+            <!-- Description -->
+            <div class="form-group">
+              <label for="citizen-desc" class="form-label">
+                <span>Issue Description <strong style="color: var(--danger)">*</strong></span>
+                <span style="font-size: 0.74rem; color: var(--primary); font-weight: 600;">✨ Real-time AI evaluation</span>
+              </label>
+              <textarea id="citizen-desc" class="form-control" rows="3" required placeholder="Describe the civic issue in detail...">There is a huge pothole outside the college gate. Several bikes have fallen here.</textarea>
+            </div>
+
+            <!-- MANUAL COMPLAINT TYPE / CATEGORY SELECTION & ENTRY -->
+            <div class="manual-category-box">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+                <label for="citizen-category-select" style="font-size: 0.82rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 0.45rem; margin: 0;">
+                  <span>🏷️ Complaint Type / Category</span>
+                  <span class="badge-manual-mode" id="badge-cat-mode">🤖 AI Auto</span>
+                </label>
+                <span style="font-size: 0.72rem; color: var(--text-muted);">Choose category or specify custom</span>
+              </div>
+
+              <!-- Category Dropdown -->
+              <div style="position: relative;">
+                <select id="citizen-category-select" class="form-control" style="font-size: 0.86rem; font-weight: 500; cursor: pointer;">
+                  <option value="auto">🤖 Auto-Detect with AI (Default)</option>
+                  <option value="Road/Pothole">🛣️ Road / Pothole / Surface Damage</option>
+                  <option value="Street Light">💡 Street Light / Dark Corridors</option>
+                  <option value="Waste Management">🗑️ Waste Management / Garbage Dump</option>
+                  <option value="Water Supply">💧 Water Supply / Pipeline Leakage</option>
+                  <option value="Drainage">🕳️ Drainage / Open Manhole / Sewage Overflow</option>
+                  <option value="Public Safety">⚠️ Public Works & Safety Hazard</option>
+                  <option value="custom">✍️ Other / Enter Custom Complaint Type...</option>
+                </select>
+              </div>
+
+              <!-- Quick category pill tags -->
+              <div class="category-quick-tags" id="cat-quick-tags">
+                <button type="button" class="cat-quick-btn active" data-cat="auto">🤖 Auto</button>
+                <button type="button" class="cat-quick-btn" data-cat="Road/Pothole">🛣️ Road</button>
+                <button type="button" class="cat-quick-btn" data-cat="Street Light">💡 Street Light</button>
+                <button type="button" class="cat-quick-btn" data-cat="Waste Management">🗑️ Waste</button>
+                <button type="button" class="cat-quick-btn" data-cat="Water Supply">💧 Water</button>
+                <button type="button" class="cat-quick-btn" data-cat="Drainage">🕳️ Drainage</button>
+                <button type="button" class="cat-quick-btn" data-cat="Public Safety">⚠️ Safety</button>
+                <button type="button" class="cat-quick-btn" data-cat="custom">✍️ Custom</button>
+              </div>
+
+              <!-- Custom Category Input (shown when 'custom' is selected) -->
+              <div id="custom-category-group" style="display: none; margin-top: 0.65rem; padding-top: 0.55rem; border-top: 1px dashed var(--border-color);">
+                <label for="citizen-custom-category" style="font-size: 0.75rem; font-weight: 600; color: #475569; margin-bottom: 0.3rem; display: block;">
+                  Specify Custom Grievance Type:
+                </label>
+                <input type="text" id="citizen-custom-category" class="form-control" placeholder="e.g. Stray Animal Threat, Tree Pruning, Encroachment, Illegal Parking" style="font-size: 0.85rem; padding: 0.55rem 0.8rem;">
+                <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 0.25rem;">
+                  💡 Your custom grievance will be routed directly to the Municipal Grievance Cell.
+                </div>
+              </div>
+            </div>
+
+            <!-- REAL-TIME AI CLASSIFICATION & PRIORITY DASHBOARD -->
+            <div class="realtime-ai-card">
+              <div class="ai-card-top">
+                <div class="ai-live-tag">
+                  <span class="pulse-dot-green"></span>
+                  <span>Real-Time AI Assessment</span>
+                </div>
+                <div style="font-size: 0.72rem; color: var(--success); font-weight: 700;">
+                  Model Confidence: 94%
+                </div>
+              </div>
+
+              <!-- 4 Metrics Grid -->
+              <div class="ai-metrics-row">
+                <div class="metric-card-box">
+                  <span class="metric-caption">Category</span>
+                  <div class="metric-value" id="ai-live-cat" style="color: var(--primary);">
+                    🛣️ Road/Pothole
+                  </div>
+                </div>
+
+                <div class="metric-card-box">
+                  <span class="metric-caption">Severity</span>
+                  <div class="metric-value">
+                    <span class="badge badge-high" id="ai-live-sev">HIGH</span>
+                  </div>
+                </div>
+
+                <div class="metric-card-box">
+                  <span class="metric-caption">Target Department</span>
+                  <div class="metric-value" id="ai-live-dept" style="font-size: 0.86rem; color: #0f172a;">
+                    Roads Department
+                  </div>
+                </div>
+
+                <div class="metric-card-box">
+                  <span class="metric-caption">Resolution SLA</span>
+                  <div class="metric-value" id="ai-live-sla" style="font-size: 0.74rem; color: var(--warning);">
+                    Urgent Priority (&lt; 24 Hours)
+                  </div>
+                </div>
+              </div>
+
+              <!-- Priority Score Meter -->
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; font-weight: 600;">
+                  <span style="color: var(--text-secondary);">Calculated Public Risk Score:</span>
+                  <strong id="ai-live-score-num" style="color: var(--warning); font-size: 0.95rem;">87/100</strong>
+                </div>
+                <div class="gauge-track">
+                  <div class="gauge-fill" id="ai-live-gauge-fill" style="width: 87%; background: linear-gradient(to right, #f59e0b, #ea580c);"></div>
+                </div>
+              </div>
+
+              <!-- Real-time hazard keyword tags -->
+              <div class="detected-keywords-row" id="ai-detected-keywords">
+                <!-- Dynamically populated -->
+              </div>
+
+              <!-- Inline Duplicate Warning Alert -->
+              <div id="inline-duplicate-alert" style="display: none; background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius-sm); padding: 0.65rem 0.85rem; margin-top: 0.65rem; font-size: 0.78rem; color: #92400e; align-items: center; gap: 0.5rem;">
+                <span style="font-size: 1.1rem;">⚠️</span>
+                <span id="inline-duplicate-text">
+                  <strong>Similar Report Nearby:</strong> Active ticket CMP-1048 detected within 150m.
+                </span>
+              </div>
+            </div>
+
+            <!-- VISION AI IMAGE RISK SCANNER -->
+            <div class="form-group">
+              <label class="form-label">
+                <span>Photographic Evidence & AI Vision Scanning</span>
+                <span style="font-size: 0.72rem; color: var(--text-muted);">Pick sample or upload image</span>
+              </label>
+              
+              <div class="evidence-row-clean">
+                <div class="evidence-thumb-preview" style="height: 105px;">
+                  <img id="evidence-preview-img" src="/assets/presets/pothole_before.svg" alt="Preview">
+                </div>
+
+                <div>
+                  <div class="preset-thumbs-grid">
+                    <div class="preset-thumb-clean active" data-img="/assets/presets/pothole_before.svg" title="Pothole">
+                      <img src="/assets/presets/pothole_before.svg" alt="Pothole">
+                      <span>Pothole</span>
+                    </div>
+                    <div class="preset-thumb-clean" data-img="/assets/presets/light_before.svg" title="Streetlight">
+                      <img src="/assets/presets/light_before.svg" alt="Light">
+                      <span>Streetlight</span>
+                    </div>
+                    <div class="preset-thumb-clean" data-img="/assets/presets/garbage_before.svg" title="Garbage">
+                      <img src="/assets/presets/garbage_before.svg" alt="Garbage">
+                      <span>Waste</span>
+                    </div>
+                    <div class="preset-thumb-clean" data-img="/assets/presets/water_before.svg" title="Water Leak">
+                      <img src="/assets/presets/water_before.svg" alt="Water">
+                      <span>Water Pipe</span>
+                    </div>
+                  </div>
+
+                  <div style="margin-top: 0.5rem;">
+                    <label for="evidence-file-input" class="btn-sm" style="cursor: pointer;">
+                      📁 Upload Custom Image
+                    </label>
+                    <input type="file" id="evidence-file-input" accept="image/*" style="display: none;">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Vision AI Hazard Detection Results Card -->
+              <div class="vision-ai-scanner-box">
+                <div style="font-size: 0.74rem; font-weight: 700; color: #9a3412; text-transform: uppercase; margin-bottom: 0.3rem;">
+                  🤖 AI Vision Hazard & Risk Detection (Live Model)
+                </div>
+                <div id="vision-ai-results">
+                  <!-- Injected by scanImageHazard() -->
+                </div>
+              </div>
+            </div>
+
+            <!-- LOCATION & AUTO-GPS BUTTON -->
+            <div class="form-group">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                <label class="form-label" style="margin-bottom: 0;">Incident Location & GPS</label>
+                <button type="button" class="btn-gps-detect" id="btn-detect-gps">
+                  📍 Auto-Detect Live GPS
+                </button>
+              </div>
+              
+              <div class="map-compact" id="citizen-map-picker"></div>
+              
+              <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 0.5rem; margin-top: 0.4rem;">
+                <input type="text" id="citizen-address" class="form-control" value="Gate 3, North Campus University Road, New Delhi" placeholder="Street Address / Landmark">
+                <div style="background: #f1f5f9; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.65rem; font-size: 0.78rem; color: #1e40af; display: flex; align-items: center; gap: 0.35rem;">
+                  <span>📍</span>
+                  <span id="citizen-coords-display">28.6139, 77.2090</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Citizen Details -->
+            <div class="form-group">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem;">
+                <div>
+                  <label for="citizen-name" class="form-label">Your Name</label>
+                  <input type="text" id="citizen-name" class="form-control" value="Aarav Sharma">
+                </div>
+                <div>
+                  <label for="citizen-phone" class="form-label">Phone (for SMS Alerts)</label>
+                  <input type="tel" id="citizen-phone" class="form-control" value="+91 98765 43210">
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary" id="btn-submit-complaint">
+              🚀 Submit Grievance with AI Triage
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 2: MY COMPLAINTS (CITIZEN PORTAL)
+         ==================================================================== -->
+    <section class="view-section" id="view-my-complaints">
+      <div style="max-width: 800px; margin: 0 auto;">
+        <div class="card-clean">
+          <div class="card-clean-header">
+            <h2 class="card-title">
+              <span>📋</span> My Reported Grievances
+            </h2>
+            <button class="btn-sm" onclick="switchView('citizen')">
+              ➕ Report New Grievance
+            </button>
+          </div>
+          <div id="my-complaints-list">
+            <!-- Injected by loadMyComplaints() -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 3: TRACK GRIEVANCE STATUS
+         ==================================================================== -->
+    <section class="view-section" id="view-track">
+      <div style="max-width: 760px; margin: 0 auto;">
+        <div class="card-clean">
+          <div class="card-clean-header">
+            <h2 class="card-title">
+              <span>🔍</span> Track Grievance Status
+            </h2>
+            <span class="badge badge-status-assigned">Live Sync</span>
+          </div>
+
+          <div style="display: flex; gap: 0.5rem; margin-bottom: 0.75rem;">
+            <input type="text" id="track-ticket-id" class="form-control" value="CMP-1048" placeholder="Enter Complaint ID (e.g. CMP-1048)">
+            <button type="button" class="btn-primary" id="btn-track-complaint" style="width: auto; padding: 0.7rem 1.4rem;">
+              Track
+            </button>
+          </div>
+
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 1.15rem; display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
+            <span>Sample tickets:</span>
+            <button type="button" class="btn-sm" onclick="loadComplaintTracking('CMP-1048')">CMP-1048 (Pothole)</button>
+            <button type="button" class="btn-sm" onclick="loadComplaintTracking('CMP-1042')">CMP-1042 (Light)</button>
+            <button type="button" class="btn-sm" onclick="loadComplaintTracking('CMP-1020')">CMP-1020 (Resolved)</button>
+          </div>
+
+          <div id="tracking-content-box">
+            <!-- Populated by citizen.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 4: OFFICER / ADMIN MUNICIPAL DASHBOARD
+         ==================================================================== -->
+    <section class="view-section" id="view-officer">
+
+      <!-- Personalized Officer Greeting Banner -->
+      <div class="officer-greeting-banner" id="officer-greeting-banner">
+        <div style="display: flex; align-items: center; gap: 0.65rem;">
+          <span style="font-size: 1.35rem;">🛡️</span>
+          <div>
+            <span style="font-size: 0.88rem; font-weight: 700; color: #0f172a;">Municipal Triage Command — <span id="officer-display-name">Inspector R. K. Verma</span></span>
+            <span style="font-size: 0.75rem; color: #475569; display: block;">Department: <strong id="officer-display-dept">Roads Department</strong> • Officer ID: <strong id="officer-display-id">OFF-7042</strong></span>
+          </div>
+        </div>
+        <button class="btn-sm" onclick="openLoginModal()" style="font-size: 0.74rem; background: #ffffff;">🔄 Switch Officer</button>
+      </div>
+
+      <!-- 6 KPI Metric Cards -->
+      <div class="kpi-row-clean">
+        <div class="kpi-box">
+          <div style="font-size: 1.4rem;">📊</div>
+          <div>
+            <span class="kpi-box-val" id="kpi-total">0</span>
+            <span class="kpi-box-label">Total Grievances</span>
+          </div>
+        </div>
+        <div class="kpi-box">
+          <div style="font-size: 1.4rem;">⏳</div>
+          <div>
+            <span class="kpi-box-val" id="kpi-pending" style="color: var(--warning);">0</span>
+            <span class="kpi-box-label">Pending Triage</span>
+          </div>
+        </div>
+        <div class="kpi-box">
+          <div style="font-size: 1.4rem;">🛠️</div>
+          <div>
+            <span class="kpi-box-val" id="kpi-progress" style="color: var(--primary);">0</span>
+            <span class="kpi-box-label">Active Work</span>
+          </div>
+        </div>
+        <div class="kpi-box">
+          <div style="font-size: 1.4rem;">✅</div>
+          <div>
+            <span class="kpi-box-val" id="kpi-resolved" style="color: var(--success);">0</span>
+            <span class="kpi-box-label">AI Resolved</span>
+          </div>
+        </div>
+        <div class="kpi-box">
+          <div style="font-size: 1.4rem;">🚨</div>
+          <div>
+            <span class="kpi-box-val" id="kpi-high-risk" style="color: var(--danger);">0</span>
+            <span class="kpi-box-label">Critical Risk</span>
+          </div>
+        </div>
+        <div class="kpi-box">
+          <div style="font-size: 1.4rem;">🎯</div>
+          <div>
+            <span class="kpi-box-val" id="kpi-rate" style="color: #7c3aed;">0%</span>
+            <span class="kpi-box-label">Resolution Rate</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- City GIS Map -->
+      <div class="card-clean" style="margin-bottom: 1.25rem; padding: 1.15rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.65rem;">
+          <h3 class="card-title" style="font-size: 1rem;">
+            <span>🗺️</span> Metropolitan GIS Operations Map
+          </h3>
+          <div style="font-size: 0.74rem; display: flex; gap: 0.85rem; align-items: center;">
+            <span style="display: flex; align-items: center; gap: 0.3rem;"><span style="width: 8px; height: 8px; border-radius: 50%; background: #ef4444;"></span> Critical</span>
+            <span style="display: flex; align-items: center; gap: 0.3rem;"><span style="width: 8px; height: 8px; border-radius: 50%; background: #f97316;"></span> High</span>
+            <span style="display: flex; align-items: center; gap: 0.3rem;"><span style="width: 8px; height: 8px; border-radius: 50%; background: #eab308;"></span> Medium</span>
+            <span style="display: flex; align-items: center; gap: 0.3rem;"><span style="width: 8px; height: 8px; border-radius: 50%; background: #10b981;"></span> Resolved</span>
+          </div>
+        </div>
+        <div class="officer-map-clean" id="officer-city-map"></div>
+      </div>
+
+      <!-- Filters Toolbar -->
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 240px;">
+          <input type="text" id="officer-search" class="form-control" placeholder="Search ticket ID, citizen, landmark...">
+        </div>
+
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <select id="filter-department" class="form-control" style="width: auto; padding: 0.55rem 0.85rem; font-size: 0.82rem;">
+            <option value="">All Departments</option>
+            <option value="Roads">Roads Department</option>
+            <option value="Sanitation">Sanitation / Waste</option>
+            <option value="Electrical">Electrical Department</option>
+            <option value="Water">Water Department</option>
+            <option value="Drainage">Drainage Department</option>
+          </select>
+
+          <select id="filter-priority" class="form-control" style="width: auto; padding: 0.55rem 0.85rem; font-size: 0.82rem;">
+            <option value="">All Priorities</option>
+            <option value="critical">Critical</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+
+          <div class="nav-switcher">
+            <button type="button" class="nav-tab-btn status-tab-btn active" data-status="all">All</button>
+            <button type="button" class="nav-tab-btn status-tab-btn" data-status="pending">Pending</button>
+            <button type="button" class="nav-tab-btn status-tab-btn" data-status="in_progress">In Progress</button>
+            <button type="button" class="nav-tab-btn status-tab-btn" data-status="resolved">Resolved</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Complaints Grid -->
+      <div class="complaints-grid-clean" id="officer-complaints-grid">
+        <!-- Injected by officer.js -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ====================================================================
+       AUTHENTICATION MODAL: CITIZEN OTP & OFFICER CREDENTIALS
+       ==================================================================== -->
+  <div class="modal-overlay" id="role-login-modal">
+    <div class="modal-dialog-clean" style="max-width: 520px; text-align: left;">
+      <div class="modal-header-clean">
+        <h3 style="font-family: var(--font-heading); font-size: 1.15rem; color: #0f172a; display: flex; align-items: center; gap: 0.5rem;">
+          <span>🏛️</span> Civic Portal Authentication
+        </h3>
+        <button class="modal-close-btn" onclick="closeLoginModal()">✕</button>
+      </div>
+
+      <!-- Tab Switcher -->
+      <div class="auth-tab-bar">
+        <button type="button" class="auth-tab-btn active" id="auth-tab-citizen-btn" onclick="switchAuthTab('citizen')">
+          👤 Citizen (Name & OTP)
+        </button>
+        <button type="button" class="auth-tab-btn" id="auth-tab-officer-btn" onclick="switchAuthTab('officer')">
+          🛡️ Officer (ID & Password)
+        </button>
+      </div>
+
+      <div class="modal-body-clean" style="padding: 1.25rem 1.5rem 1.75rem 1.5rem;">
+        
+        <!-- CITIZEN LOGIN FORM (NAME + PHONE + OTP) -->
+        <div id="auth-form-citizen">
+          <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 1rem; line-height: 1.4;">
+            Log in with your name and mobile number to access your personalized citizen dashboard and track grievance progress.
+          </p>
+
+          <form id="citizen-login-form" onsubmit="event.preventDefault(); sendCitizenOTP();">
+            <div class="form-group" style="margin-bottom: 0.85rem;">
+              <label class="form-label" for="login-citizen-name">Your Full Name</label>
+              <input type="text" id="login-citizen-name" class="form-control" placeholder="e.g. Sudhakar Verma" value="Sudhakar Verma" required>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0.85rem;">
+              <label class="form-label" for="login-citizen-phone">10-Digit Mobile Number (for SMS & OTP)</label>
+              <div style="display: flex; gap: 0.5rem;">
+                <span style="display: flex; align-items: center; padding: 0 0.75rem; background: #f1f5f9; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-weight: 600; color: #475569; font-size: 0.88rem;">+91</span>
+                <input type="tel" id="login-citizen-phone" class="form-control" placeholder="9876543210" maxlength="10" value="9876543210" required>
+                <button type="button" class="btn-primary" id="btn-send-otp" onclick="sendCitizenOTP()" style="width: auto; white-space: nowrap; padding: 0.65rem 1rem; font-size: 0.82rem;">
+                  📲 Send OTP
+                </button>
+              </div>
+            </div>
+
+            <!-- OTP Verification Section (Revealed after clicking Send OTP) -->
+            <div id="citizen-otp-section" style="display: none; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem;">
+              <div id="citizen-otp-banner" style="font-size: 0.82rem; color: #166534; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 0.6rem 0.8rem; margin-bottom: 0.75rem;">
+                <!-- Filled dynamically with demo OTP helper -->
+              </div>
+              <label class="form-label" for="login-citizen-otp" style="text-align: center; display: block; font-weight: 700;">Enter 4-Digit Verification Code</label>
+              <input type="text" id="login-citizen-otp" class="otp-digit-input" placeholder="••••" maxlength="4" autocomplete="one-time-code">
+              
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem;">
+                <button type="button" class="btn-sm" onclick="sendCitizenOTP()" style="font-size: 0.75rem;">🔄 Resend OTP</button>
+                <button type="button" class="btn-primary" id="btn-verify-otp" onclick="verifyCitizenOTP()" style="width: auto; padding: 0.6rem 1.4rem; font-size: 0.85rem;">
+                  ✅ Verify & Open Dashboard
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Demo Presets -->
+            <div style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px dashed var(--border-color);">
+              <span style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 0.4rem;">
+                ⚡ Quick Demo One-Click Fill:
+              </span>
+              <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                <button type="button" class="demo-chip-btn" onclick="quickFillCitizen('Sudhakar Verma', '9876543210')">👤 Sudhakar Verma</button>
+                <button type="button" class="demo-chip-btn" onclick="quickFillCitizen('Aarav Sharma', '9876543210')">👤 Aarav Sharma</button>
+                <button type="button" class="demo-chip-btn" onclick="quickFillCitizen('Priya Singh', '9988776655')">👤 Priya Singh</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- OFFICER LOGIN FORM (OFFICER ID + PASSWORD) -->
+        <div id="auth-form-officer" style="display: none;">
+          <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 1rem; line-height: 1.4;">
+            Authorized Municipal Officer access for incident triage, squad dispatch, and resolution verification.
+          </p>
+
+          <form id="officer-login-form" onsubmit="event.preventDefault(); officerPasswordLogin();">
+            <div class="form-group" style="margin-bottom: 0.85rem;">
+              <label class="form-label" for="login-officer-id">Officer ID / Username</label>
+              <input type="text" id="login-officer-id" class="form-control" placeholder="e.g. OFF-7042 or admin" value="OFF-7042" required>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0.85rem;">
+              <label class="form-label" for="login-officer-password">Password</label>
+              <input type="password" id="login-officer-password" class="form-control" placeholder="e.g. admin123" value="admin123" required>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0.85rem;">
+              <label class="form-label" for="login-officer-name">Officer Name (Displayed on Audit Records)</label>
+              <input type="text" id="login-officer-name" class="form-control" placeholder="e.g. Inspector R. K. Verma" value="Inspector R. K. Verma">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.15rem;">
+              <label class="form-label" for="login-officer-dept">Assigned Municipal Department</label>
+              <select id="login-officer-dept" class="form-control">
+                <option value="Roads Department" selected>🛣️ Roads Department</option>
+                <option value="Sanitation/Waste Management">🗑️ Sanitation/Waste Management</option>
+                <option value="Electrical Department">💡 Electrical Department</option>
+                <option value="Water Department">💧 Water Department</option>
+                <option value="Drainage Department">🕳️ Drainage Department</option>
+                <option value="Public Works & Safety">⚠️ Public Works & Safety</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn-primary" id="btn-officer-login" style="background: #0f172a; border-color: #0f172a;">
+              🛡️ Authorize Officer Access
+            </button>
+
+            <!-- Quick Demo Presets -->
+            <div style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px dashed var(--border-color);">
+              <span style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 0.4rem;">
+                ⚡ Quick Demo Officer Accounts:
+              </span>
+              <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                <button type="button" class="demo-chip-btn" onclick="quickFillOfficer('OFF-7042', 'admin123', 'Inspector R. K. Verma', 'Roads Department')">🛡️ Inspector Verma (Roads)</button>
+                <button type="button" class="demo-chip-btn" onclick="quickFillOfficer('OFF-5021', 'admin123', 'Superintendent S. Das', 'Sanitation/Waste Management')">🛡️ Supt. S. Das (Sanitation)</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       OFFICER COMPLAINT INSPECTION & RESOLUTION MODAL
+       ==================================================================== -->
+  <div class="modal-overlay" id="officer-detail-modal">
+    <div class="modal-dialog-clean">
+      <div class="modal-header-clean">
+        <div>
+          <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Ticket Review</span>
+          <h3 style="font-family: var(--font-heading); font-size: 1.25rem; color: #0f172a; display: flex; align-items: center; gap: 0.5rem;">
+            <span id="modal-ticket-id">CMP-1048</span>
+            <span class="badge" id="modal-status-badge">Assigned</span>
+          </h3>
+        </div>
+        <button class="modal-close-btn modal-close-trigger">✕</button>
+      </div>
+
+      <div class="modal-body-clean">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+          
+          <!-- Left Column -->
+          <div>
+            <div style="width: 100%; height: 160px; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-color); margin-bottom: 0.75rem; background: #f1f5f9;">
+              <img id="modal-evidence-img" src="/assets/presets/pothole_before.svg" alt="Complaint Evidence" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+
+            <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.85rem; margin-bottom: 0.75rem;">
+              <span style="font-size: 0.7rem; color: var(--primary); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 0.25rem;">Citizen Report</span>
+              <p id="modal-desc" style="font-size: 0.88rem; color: #0f172a; line-height: 1.4; margin-bottom: 0.5rem;">
+                "There is a huge pothole outside the college gate. Several bikes have fallen here."
+              </p>
+              <div style="font-size: 0.74rem; color: var(--text-muted); line-height: 1.35;">
+                <div>📍 <strong>Location:</strong> <span id="modal-address">Gate 3, North Campus Road</span></div>
+                <div>👤 <strong>Citizen:</strong> <span id="modal-citizen">Aarav Sharma</span></div>
+              </div>
+            </div>
+
+            <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.85rem;">
+              <span style="font-size: 0.7rem; color: var(--warning); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 0.3rem;">👥 Linked Duplicate Reports</span>
+              <div id="modal-duplicates-list"></div>
+            </div>
+          </div>
+
+          <!-- Right Column: AI Analysis & Resolution -->
+          <div>
+            <div style="background: #f8fafc; border: 1px solid var(--primary-border); border-radius: var(--radius-md); padding: 0.85rem; margin-bottom: 0.75rem;">
+              <span style="font-size: 0.7rem; color: var(--primary); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 0.4rem;">🤖 AI Priority Dossier</span>
+              
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.6rem;">
+                <div>
+                  <span style="font-size: 0.66rem; color: var(--text-muted); display: block;">CLASSIFICATION</span>
+                  <strong id="modal-ai-cat" style="color: #0f172a; font-size: 0.88rem;">Road/Pothole</strong>
+                </div>
+                <div>
+                  <span style="font-size: 0.66rem; color: var(--text-muted); display: block;">ROUTED DEPARTMENT</span>
+                  <strong id="modal-ai-dept" style="color: var(--primary); font-size: 0.88rem;">Roads Department</strong>
+                </div>
+              </div>
+
+              <div style="margin-bottom: 0.65rem;">
+                <div style="display: flex; justify-content: space-between; font-size: 0.72rem; margin-bottom: 0.15rem;">
+                  <span style="color: var(--text-secondary);">Risk Score:</span>
+                  <strong id="modal-ai-score" style="color: var(--warning);">87/100</strong>
+                </div>
+                <div class="gauge-track" style="height: 6px;">
+                  <div class="gauge-fill" id="modal-ai-score-bar" style="width: 87%; background: linear-gradient(to right, #f59e0b, #ea580c);"></div>
+                </div>
+                <div style="font-size: 0.66rem; color: var(--text-muted); text-align: right;">
+                  Confidence: <span id="modal-ai-confidence" style="color: var(--success); font-weight: 700;">94%</span>
+                </div>
+              </div>
+
+              <p id="modal-ai-reasoning" style="font-size: 0.76rem; color: var(--text-secondary); line-height: 1.35; margin-bottom: 0.4rem;"></p>
+              <ul id="modal-ai-risks" style="font-size: 0.72rem; color: var(--text-muted); margin-left: 1rem; line-height: 1.3;"></ul>
+            </div>
+
+            <!-- Action -->
+            <div style="margin-bottom: 0.75rem;">
+              <button class="btn-sm" id="btn-mark-progress" style="width: 100%; justify-content: center; padding: 0.6rem;">
+                🛠️ Dispatch Repair Squad & Mark In Progress
+              </button>
+            </div>
+
+            <!-- Resolution Verification Workflow -->
+            <div id="resolution-workflow-section" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--radius-md); padding: 0.85rem;">
+              <h4 style="font-size: 0.82rem; color: #166534; font-weight: 700; margin-bottom: 0.3rem;">
+                📸 Upload Resolution Evidence & AI Verify
+              </h4>
+              <p style="font-size: 0.72rem; color: #15803d; margin-bottom: 0.5rem;">
+                AI compares before & after images to verify repair quality before notifying the citizen.
+              </p>
+
+              <div style="display: grid; grid-template-columns: 90px 1fr; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <div style="height: 70px; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border-color); background: #ffffff;">
+                  <img id="resolution-preview-img" src="/assets/presets/pothole_after.svg" alt="After Repair" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem;">
+                  <div class="preset-thumb-clean resolution-preset-thumb active" data-img="/assets/presets/pothole_after.svg" title="Road">
+                    <img src="/assets/presets/pothole_after.svg" alt="Road">
+                    <span>Road</span>
+                  </div>
+                  <div class="preset-thumb-clean resolution-preset-thumb" data-img="/assets/presets/light_after.svg" title="Light">
+                    <img src="/assets/presets/light_after.svg" alt="Light">
+                    <span>Light</span>
+                  </div>
+                  <div class="preset-thumb-clean resolution-preset-thumb" data-img="/assets/presets/garbage_after.svg" title="Waste">
+                    <img src="/assets/presets/garbage_after.svg" alt="Clean">
+                    <span>Waste</span>
+                  </div>
+                  <div class="preset-thumb-clean resolution-preset-thumb" data-img="/assets/presets/water_after.svg" title="Water">
+                    <img src="/assets/presets/water_after.svg" alt="Pipe">
+                    <span>Water</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0.5rem;">
+                <textarea id="resolution-remarks" class="form-control" rows="2" style="font-size: 0.76rem; min-height: 50px;">Pothole completely filled with asphalt mixture and compressed. Road surface leveled.</textarea>
+              </div>
+
+              <button class="btn-success" id="btn-confirm-resolve" style="width: 100%; font-size: 0.85rem;">
+                ✅ Run AI Verification & Resolve Ticket
+              </button>
+            </div>
+
+            <!-- Resolved Result View -->
+            <div id="resolved-result-box" style="display: none; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: var(--radius-md); padding: 0.75rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                <span style="font-size: 0.78rem; font-weight: 700; color: #065f46;">✅ AI VERIFIED RESOLUTION</span>
+                <span class="badge badge-status-resolved" id="resolved-confidence-val">92%</span>
+              </div>
+              <div style="height: 90px; border-radius: var(--radius-sm); overflow: hidden; margin-bottom: 0.4rem;">
+                <img id="resolved-after-img" src="/assets/presets/pothole_after.svg" alt="Resolved Image" style="width: 100%; height: 100%; object-fit: cover;">
+              </div>
+              <p id="resolved-notes" style="font-size: 0.74rem; color: #047857; line-height: 1.3;"></p>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submission Success Modal -->
+  <div class="modal-overlay" id="submission-success-modal">
+    <div class="modal-dialog-clean" style="max-width: 440px; text-align: center;">
+      <div class="modal-body-clean" style="padding: 1.75rem 1.25rem;">
+        <div style="width: 48px; height: 48px; border-radius: 50%; background: #ecfdf5; color: #059669; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem auto;">
+          ✓
+        </div>
+        <h3 style="font-family: var(--font-heading); font-size: 1.2rem; color: #0f172a; margin-bottom: 0.25rem;">
+          Grievance Successfully Registered!
+        </h3>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">
+          AI has categorized and auto-routed your report to the designated municipal queue.
+        </p>
+
+        <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.75rem 1rem; margin-bottom: 1rem; text-align: left; font-size: 0.8rem;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.3rem;">
+            <span style="color: var(--text-muted);">Ticket ID:</span>
+            <strong id="success-ticket-id" style="color: var(--primary); font-size: 0.95rem;">CMP-1049</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.3rem;">
+            <span style="color: var(--text-muted);">Category:</span>
+            <span id="success-category" style="color: #0f172a; font-weight: 600;">Road/Pothole</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.3rem;">
+            <span style="color: var(--text-muted);">Department:</span>
+            <strong id="success-dept" style="color: #0f172a;">Roads Department</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: var(--text-muted);">Priority:</span>
+            <span id="success-priority" style="color: var(--warning); font-weight: 700;">HIGH (87/100)</span>
+          </div>
+          <div id="success-duplicate-text" style="display: none; margin-top: 0.4rem; padding-top: 0.4rem; border-top: 1px solid var(--border-color); font-size: 0.72rem; color: #92400e;">
+            Grouped with existing nearby reports.
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <button type="button" class="btn-primary modal-close-trigger" style="flex: 1; min-width: 130px; font-size: 0.82rem;" onclick="switchView('my-complaints'); loadMyComplaints();">
+            📋 My Complaints
+          </button>
+          <button type="button" class="btn-primary modal-close-trigger" style="flex: 1; min-width: 150px; font-size: 0.82rem; background: #0f172a; border-color: #0f172a;" onclick="loginAsOfficerQuick();">
+            🛡️ View in Officer Triage
+          </button>
+          <button type="button" class="btn-sm modal-close-trigger" style="width: auto; padding: 0.5rem 0.85rem; font-size: 0.82rem;">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Leaflet & JS Modules -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="/js/map.js"></script>
+  <script src="/js/citizen.js"></script>
+  <script src="/js/officer.js"></script>
+  <script src="/js/demo.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
